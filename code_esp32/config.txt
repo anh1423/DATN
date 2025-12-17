@@ -1,0 +1,11 @@
+# ESP32-S3 FSR Configuration File
+# Generated automatically - Edit with care
+
+WIFI_SSID=Z House
+WIFI_PASSWORD=20242025
+MQTT_SERVER=192.168.101.192
+MQTT_PORT=1883
+MQTT_USER=mqttadmin
+MQTT_PASSWORD=mqttadmin
+MQTT_CLIENT_ID=ESP32-S3-FSR
+AUDIO_VOLUME=1.0

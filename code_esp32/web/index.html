@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Configuration</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 ESP32-S3 FSR Configuration</h1>
+            <p class="subtitle">Configure WiFi and MQTT Settings</p>
+        </div>
+
+        <div id="status-message" class="status-message"></div>
+
+        <form id="config-form">
+            <div class="section">
+                <h2>📡 WiFi Settings</h2>
+                <div class="form-group">
+                    <label for="wifi_ssid">WiFi SSID</label>
+                    <input type="text" id="wifi_ssid" name="wifi_ssid" required placeholder="Enter WiFi network name"
+                        maxlength="32">
+                </div>
+                <div class="form-group">
+                    <label for="wifi_password">WiFi Password</label>
+                    <input type="password" id="wifi_password" name="wifi_password" required
+                        placeholder="Enter WiFi password" maxlength="64">
+                    <div class="show-password">
+                        <input type="checkbox" id="show-wifi-pass" onclick="togglePassword('wifi_password')">
+                        <label for="show-wifi-pass">Show password</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📨 MQTT Settings</h2>
+                <div class="form-group">
+                    <label for="mqtt_server">MQTT Server</label>
+                    <input type="text" id="mqtt_server" name="mqtt_server" required
+                        placeholder="192.168.1.100 or mqtt.example.com" maxlength="64">
+                </div>
+                <div class="form-group">
+                    <label for="mqtt_port">MQTT Port</label>
+                    <input type="number" id="mqtt_port" name="mqtt_port" required value="1883" min="1" max="65535">
+                </div>
+                <div class="form-group">
+                    <label for="mqtt_user">MQTT Username</label>
+                    <input type="text" id="mqtt_user" name="mqtt_user" required placeholder="Enter MQTT username"
+                        maxlength="32">
+                </div>
+                <div class="form-group">
+                    <label for="mqtt_password">MQTT Password</label>
+                    <input type="password" id="mqtt_password" name="mqtt_password" required
+                        placeholder="Enter MQTT password" maxlength="64">
+                    <div class="show-password">
+                        <input type="checkbox" id="show-mqtt-pass" onclick="togglePassword('mqtt_password')">
+                        <label for="show-mqtt-pass">Show password</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="mqtt_client_id">MQTT Client ID</label>
+                    <input type="text" id="mqtt_client_id" name="mqtt_client_id" required value="ESP32-S3-FSR"
+                        placeholder="Unique client identifier" maxlength="32">
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔊 Audio Settings</h2>
+                <div class="form-group">
+                    <label for="audio_language">Audio Language</label>
+                    <select id="audio_language" name="audio_language" required>
+                        <option value="EN">English (EN)</option>
+                        <option value="VN">Tiếng Việt (VN)</option>
+                    </select>
+                    <small style="color: #888; display: block; margin-top: 5px;">
+                        Select language for audio warnings and notifications
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label for="audio_volume">Speaker Volume: <span id="volume-display">1.0x</span></label>
+                    <input type="range" id="audio_volume" name="audio_volume" min="0.1" max="4.0" step="0.1" value="1.0"
+                        oninput="updateVolumeDisplay(this.value)">
+                    <div class="volume-labels">
+                        <span>0.1x (Min)</span>
+                        <span>4.0x (Max)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-secondary" onclick="loadCurrentConfig()">
+                    🔄 Load Current
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    💾 Save & Restart
+                </button>
+            </div>
+        </form>
+
+        <div class="footer">
+            <p>Device will restart after saving configuration</p>
+            <p class="version">ESP32-S3 FSR Sensor v1.0</p>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+
+</html>

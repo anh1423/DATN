@@ -184,7 +184,7 @@ Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_RST);
 #endif
 
 #if ENABLE_SD
-SPIClass *vspi = NULL;
+SPIClass *hspi = NULL;
 #endif
 
 #if ENABLE_INA219
@@ -281,10 +281,10 @@ void setupHardware() {
   // Setup SD Card
 #if ENABLE_SD
   Serial.println("Setting up SD Card...");
-  vspi = new SPIClass(HSPI);
-  vspi->begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
+  hspi = new SPIClass(HSPI);
+  hspi->begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
 
-  if (!SD.begin(SD_CS, *vspi)) {
+  if (!SD.begin(SD_CS, *hspi)) {
     Serial.println("✗ SD Card: FAILED");
     beepError(3);
   } else {
@@ -325,6 +325,7 @@ void setupHardware() {
     audioOut = new AudioOutputI2S();
     audioOut->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
     audioOut->SetGain(config.audio_volume);
+    delay(500); // Wait for I2S to stabilize and prevent brownout
     Serial.printf("✓ Audio: Ready (Volume: %.1fx)\n", config.audio_volume);
     xEventGroupSetBits(xEventGroupSystem, EVENT_AUDIO_READY);
   } else {
@@ -390,7 +391,7 @@ void loadDefaultConfig() {
   config.mqtt_user = DEFAULT_MQTT_USER;
   config.mqtt_password = DEFAULT_MQTT_PASSWORD;
   config.mqtt_client_id = DEFAULT_MQTT_CLIENT_ID;
-  config.audio_volume = 1.0;
+  config.audio_volume = 0.5; // Reduced to prevent brownout
   config.audio_language = "EN"; // Default to English
   Serial.println("✓ Loaded default configuration");
 }
@@ -489,7 +490,8 @@ void beepError(int beeps) {
   if (audioOut == nullptr) {
     AudioOutputI2S *tempOut = new AudioOutputI2S();
     tempOut->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
-    tempOut->SetGain(1.0);
+    tempOut->SetGain(0.5); // Reduced to prevent brownout
+    delay(100); // Stabilize before beeping
     tempOut->begin();
 
     const int sampleRate = 16000;
@@ -552,6 +554,9 @@ void playAudioFileInternal(const char *filename) {
   }
 
   Serial.printf("🎵 Playing: %s\n", filename);
+  
+  // Delay to prevent brownout when starting audio
+  vTaskDelay(pdMS_TO_TICKS(100));
 
   AudioFileSourceSD *audioFile = new AudioFileSourceSD(filename);
   if (!audioFile->isOpen()) {
